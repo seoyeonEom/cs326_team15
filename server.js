@@ -84,7 +84,11 @@ app.use("/activities", activityRecordsRouter);
 app.use("/goals", goalsRouter);
 
 app.use((req, res) => {
-  res.status(404).json({ error: "Page not found." });
+  res.status(404);
+  if (req.accepts(["html", "json"]) === "json") {
+    return res.json({ error: "Page not found." });
+  }
+  res.render("404");
 });
 
 app.use((err, req, res, next) => {
