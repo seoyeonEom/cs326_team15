@@ -7,6 +7,7 @@ import cookieParser from "cookie-parser";
 import { attachUser } from "./middleware/attachUser.js";
 import authRouter from "./routes/auth.js";
 import homeRouter from "./routes/home.js";
+import carbonIntensityRouter from "./routes/carbonIntensity.js";
 
 const app = express();
 app.disable("x-powered-by");
@@ -82,6 +83,7 @@ app.use("/", homeRouter);
 app.use("/activities", activitiesRouter);
 app.use("/activities", activityRecordsRouter);
 app.use("/goals", goalsRouter);
+app.use("/api/carbon-intensity", carbonIntensityRouter);
 
 app.use((req, res) => {
   res.status(404);
