@@ -19,67 +19,117 @@
 
 ## Project Domain
 
-Our project is a gamified carbon footprint tracker that helps university students monitor and reduce their daily environmental impact. Using open APIs to track carbon intensity over time, the application provides interactive daily tracking and visual impact graphs. By turning emissions data into actionable goals, the platform fosters sustainable campus habits and active climate awareness beyond the classroom.
+Our project is a gamified carbon footprint tracker that helps university students monitor and reduce their daily environmental impact. The application allows users to record transportation activities, calculate estimated carbon emissions, set weekly sustainability goals, and track their progress.
+
+A leaderboard encourages sustainable transportation choices by ranking participating users based on their estimated carbon savings. Administrators can manage activity and goal records across user accounts.
+
+By turning environmental impact into measurable progress and actionable goals, the platform encourages sustainable campus habits and active climate awareness beyond the classroom.
 
 ## Getting Started
 
 Follow these steps to run the application locally.
 
-**Prerequisites:** Node.js and npm. If needed, install the LTS version from [nodejs.org](https://nodejs.org/).
+**Prerequisites:** Node.js, npm, and MongoDB. If needed, install the LTS version of Node.js from [nodejs.org](https://nodejs.org/).
 
-1. Clone the repository
+### 1. Clone the repository
 
-   ```bash
-   git clone https://github.com/seoyeonEom/cs326_team15.git
-   cd cs326_team15
-   ```
+```bash
+git clone https://github.com/seoyeonEom/cs326_team15.git
+cd cs326_team15
+```
 
-2. Install dependencies
+### 2. Install dependencies
 
-   ```bash
-   npm install
-   ```
+```bash
+npm ci
+```
 
-3. Configure environment variables
+### 3. Configure environment variables
 
-   Copy the example environment file:
+Copy the example environment file:
 
-   ```bash
-   cp .env.example .env
-   ```
+```bash
+cp .env.example .env
+```
 
-   Generate a random session secret:
+Generate a random session secret:
 
-   ```bash
-   node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
-   ```
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
 
-   Open `.env` and replace `SESSION_SECRET` with the generated value.
-   The example `MONGODB_URI` is configured for the Gantry development environment. If you are using a different MongoDB instance, update the connection string accordingly.
-   The `.env` file is excluded from Git and must be created locally before starting the server.
+Open `.env` and replace `SESSION_SECRET` with the generated value.
 
-4. Start MongoDB from the dev container
+| Environment Variable | Description                                                     |
+| -------------------- | --------------------------------------------------------------- |
+| `MONGODB_URI`        | MongoDB connection string                                       |
+| `SESSION_SECRET`     | Secret used to sign session cookies                             |
+| `PORT`               | Express server port (default: 3000)                             |
+| `NODE_ENV`           | Application environment; demo seeding is disabled in production |
 
-   ```bash
-   dc-up mongo
-   ```
+The example `MONGODB_URI` is configured for the Gantry development environment. If you are using a different MongoDB instance, update the connection string accordingly.
 
-   If MongoDB is not reachable, the server exits after five seconds with an error message.
+The `.env` file is excluded from Git and must be created locally before starting the server. Do not commit real credentials or session secrets.
 
-5. Start the Express server from the project root
+### 4. Start MongoDB from the dev container
 
-   ```bash
-   npm start
-   ```
+```bash
+dc-up mongo
+```
 
-6. Access the application
-   - **Home page:** http://localhost:3000
-   - **Dashboard:** http://localhost:3000/dashboard
-   - **Transportation Activities:** http://localhost:3000/activities
-   - **Weekly Goals:** http://localhost:3000/goals
-   - **Sign up:** http://localhost:3000/signup
-   - **Log in:** http://localhost:3000/login
-   - **Health check:** http://localhost:3000/health
+If MongoDB is not reachable, the server exits after five seconds with an error message.
+
+### 5. Seed the database
+
+```bash
+npm run seed
+```
+
+The seed script creates:
+
+- Two regular user accounts
+- One administrator account
+- Four sample transportation activities
+- Two sample weekly goals
+
+Passwords are securely hashed using bcrypt. The script avoids recreating existing accounts and duplicate sample records. Demo seeding is disabled in production.
+
+#### Demo Accounts
+
+| Role          | Username | Email             | Password         |
+| ------------- | -------- | ----------------- | ---------------- |
+| Member        | demo1    | demo1@example.com | DemoPassword123! |
+| Member        | demo2    | demo2@example.com | DemoPassword123! |
+| Administrator | admin    | admin@example.com | DemoPassword123! |
+
+These accounts are intended for local development and demonstration only.
+
+The two regular demo accounts participate in the leaderboard when initially created. The administrator account is excluded.
+
+### 6. Start the Express server
+
+From the project root, run:
+
+```bash
+npm start
+```
+
+This command automatically builds the Tailwind CSS stylesheet and starts the Express server.
+
+### 7. Access the application
+
+| Page                      | URL                              | Access              |
+| ------------------------- | -------------------------------- | ------------------- |
+| Home                      | http://localhost:3000            | Public              |
+| Dashboard                 | http://localhost:3000/dashboard  | Public              |
+| Transportation Activities | http://localhost:3000/activities | Authenticated users |
+| Weekly Goals              | http://localhost:3000/goals      | Authenticated users |
+| Admin Dashboard           | http://localhost:3000/admin      | Administrators only |
+| Sign up                   | http://localhost:3000/signup     | Public              |
+| Log in                    | http://localhost:3000/login      | Public              |
+| Health check              | http://localhost:3000/health     | Public              |
+
+Unauthenticated users are redirected to the login page when attempting to access protected pages. Regular users cannot access administrator-only functionality.
 
 ## Sprint 2 Features
 
@@ -207,13 +257,13 @@ db.users.updateOne({ email: "admin@example.com" }, { $set: { role: "admin" } });
 
 Log out and back in to use the updated role.
 
+**Sprint 5 update:** The administrator account is now created automatically by running `npm run seed`. Manual role assignment is no longer required for the demonstration accounts.
+
 ### 2. Authorization
 
 Protected activity routes use `requireLogin` middleware, while controllers pass `req.user` to services for ownership and role checks. Activity owners and admins can update or delete records; other users receive HTTP 403. Goal creation also requires login and saves the user's ID as `ownerId`.
 
 **How to test:** Create an activity using Account A, then attempt to modify it using Account B. Account B should receive HTTP 403, while the owner or an admin can modify it. Run `npm test` to verify authorization rules using mocked repositories without MongoDB.
-
-User-specific activity listing and goal progress filtering remain future improvements.
 
 ### 3. Health Check
 
@@ -237,6 +287,37 @@ curl -i http://localhost:3000/health
 | Focus and contrast       | Improved header focus indicators. Checked text and button contrast, including hover states (approximately 5.5:1–17.9:1), meeting WCAG AA for the tested colors.                          |
 | Responsive accessibility | Tested usability at 200% and 400% browser zoom.                                                                                                                                          |
 | Lighthouse               | Achieved an Accessibility score of **100/100** on the tested page, with 23 passed audits using Lighthouse 13.5.0 (November 22, 2026). Supplemented automated checks with manual testing. |
+
+## Sprint 5 Features
+
+### 1. Database Seed and Admin Setup
+
+Added a database seed script (`npm run seed`) that creates demo user accounts, an administrator account, and sample activities and goals. This simplifies local setup and final project demonstrations.
+
+Added an administrator-only dashboard for viewing, filtering, editing, and deleting activity and goal records across user accounts.
+
+### 2. Activity and Goal Management
+
+Completed the existing activity and goal CRUD workflows by adding editing and deletion functionality where needed.
+
+Improved user-specific data handling so that:
+
+- Personal activity and goal pages display only the current user's records.
+- Goal progress is calculated using the owner's activities.
+- Duplicate goals are prevented per user, week, and transportation method.
+- Only record owners and administrators can modify or delete records.
+
+### 3. Leaderboard Improvements
+
+Updated the existing leaderboard to calculate estimated carbon savings from recorded transportation activities. Scores are calculated relative to traveling the same distance by car and reflect activity creation, editing, and deletion.
+
+### 4. Testing and Accessibility
+
+Updated and expanded Jest tests to cover the completed CRUD operations, user-specific data handling, authorization, goal progress, and leaderboard scoring.
+
+Extended accessibility support to the new editing and administrator workflows through keyboard navigation, focus management, accessible labels, and status messages.
+
+Run `npm test` to execute the complete test suite.
 
 ## System Diagram
 
@@ -271,3 +352,13 @@ curl -i http://localhost:3000/health
 **Agustin Pemberton**: I've made additions down from the Model up to the user interface in order to implement the homepage. I've added a leaderboard service that will rank users by carbon savings calculated against real-time carbon data from an API that will be implemented. For that reason, User model schema now has includes an opt-in for the leaderboard, which currently defaults to true for the sake of quicker testing, but would ideally be false by default, with light prompts and reminders that they can opt in an show off their net savings. I created a homepage template, wired it up through the controller and the router, removed the orignal .send string for home that we had in server.js as a placeholder. I've also added a required, unique username input in the signup page so that the leaderboard scores had a name attached to it rather than displaying email addresses. Login is still by email and password only, so username shouldn't circumvent any implemented security features at least as far as the course covers.
 **Sally Vakhtangishvili**
 For Sprint 4, I chose to build the signup and login interface using server-rendered EJS templates and Tailwind CSS, keeping it consistent with our existing Express application. An alternative would have been to build the authentication interface using a separate client-side framework like React. While React would offer more flexibility for interactive components, it would also require additional frontend setup and integration with our existing session-based authentication system. Since our application already uses EJS, extending the existing structure allowed me to reuse our navigation and styling components, display authentication status consistently, and avoid introducing unnecessary complexity before the final demo.
+
+### Sprint 5
+
+**Seoyeon Eom**: During Sprint 5, I focused on completing activity and goal management, improving user-specific data handling, implementing database seeding and administrator functionality, and completing the leaderboard score calculation.
+
+One design decision was to calculate leaderboard scores directly from existing transportation activity records rather than storing a separate score for each user. An alternative would have been to update a stored score whenever an activity was created, edited, or deleted. Although storing scores could make leaderboard queries faster, it would introduce additional update logic and the risk of inconsistent scores when records are modified or deleted. Calculating scores from the current records ensures that the leaderboard reflects the latest activity data. The trade-off is that this approach requires more computation when the leaderboard is loaded, but it is appropriate for the current scale of our application.
+
+Another decision was to separate administrator record management from personal activity and goal pages. Instead of displaying every user's records directly on an administrator's personal pages, I created a dedicated Admin Dashboard with user-based filtering. This keeps personal pages consistent for all users while providing administrators with the additional functionality they need. The separate dashboard requires additional routes, controllers, services, and templates, but it provides clearer separation of responsibilities and makes authorization easier to understand.
+
+I also chose to reuse the existing service and repository layers in the database seed script rather than inserting all sample activity and goal records directly into MongoDB. This allows demonstration data to follow the same validation and business rules as records created through the application.

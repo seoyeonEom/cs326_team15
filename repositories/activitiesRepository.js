@@ -29,6 +29,9 @@ export const isValidId = (id) =>
 
 export const getAll = async () => Activity.find().sort({ _id: 1 }).lean();
 
+export const getByOwner = async (ownerId) =>
+  Activity.find({ ownerId }).sort({ _id: 1 }).lean();
+
 export const findById = async (id) => Activity.findById(id).lean();
 
 export const create = async (data) => (await Activity.create(data)).toObject();
@@ -40,3 +43,5 @@ export const updateById = async (id, data) =>
   }).lean();
 
 export const removeById = async (id) => Activity.findByIdAndDelete(id).lean();
+
+export const countAll = async () => Activity.countDocuments();
