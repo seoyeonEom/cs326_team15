@@ -1,0 +1,82 @@
+<section
+  aria-labelledby="edit-goal-title"
+  class="rounded-xl border border-slate-200 bg-slate-50 p-4"
+>
+  <h4
+    id="edit-goal-title"
+    class="mb-4 text-lg font-bold"
+  >
+    Edit Weekly Goal
+  </h4>
+
+  <form
+    hx-put="/goals/<%= goal.id %>"
+    hx-target="#goal-edit-container"
+    hx-swap="innerHTML"
+    hx-disabled-elt="find button[type='submit']"
+    class="grid grid-cols-1 gap-4 sm:grid-cols-2"
+  >
+    <label class="flex flex-col gap-2 text-sm font-medium">
+      Week of
+
+      <input
+        type="date"
+        name="week"
+        value="<%= goal.weekStart %>"
+        required
+        class="form-input"
+      >
+    </label>
+
+    <label class="flex flex-col gap-2 text-sm font-medium">
+      Transportation method
+
+      <select
+        name="method"
+        required
+        class="form-input"
+      >
+        <% ["walking", "cycling", "bus", "car"].forEach((method) => { %>
+          <option
+            value="<%= method %>"
+            <%= goal.method === method ? "selected" : "" %>
+          >
+            <%= method.charAt(0).toUpperCase() + method.slice(1) %>
+          </option>
+        <% }); %>
+      </select>
+    </label>
+
+    <label class="flex flex-col gap-2 text-sm font-medium">
+      Target days
+
+      <input
+        type="number"
+        name="targetDays"
+        min="1"
+        max="7"
+        step="1"
+        value="<%= goal.targetDays %>"
+        required
+        class="form-input"
+      >
+    </label>
+
+    <div class="flex flex-wrap items-end gap-2">
+      <button
+        type="submit"
+        class="submit-button"
+      >
+        Update goal
+      </button>
+
+      <button
+        type="button"
+        data-cancel-goal-edit
+        class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-emerald-600"
+      >
+        Cancel
+      </button>
+    </div>
+  </form>
+</section>

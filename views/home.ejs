@@ -19,7 +19,10 @@
           </h1>
 
           <p class="welcome-description">
-            Track your daily activities against real-time carbon data for optimal carbon efficiency. See how you rank in total carbon savings against other students on the leaderboard!
+            Track your daily transportation activities and estimate
+            your carbon emissions. See how much carbon you save
+            compared to car travel and compare your progress
+            with other users on the leaderboard!
           </p>
 
           <div class="welcome-actions">
@@ -34,6 +37,11 @@
         <h2 id="leaderboard-title" class="activities-title">
           Top 10 Users
         </h2>
+        <p class="mb-4 text-sm text-slate-600">
+          Scores represent the total estimated carbon emissions
+          saved compared to traveling the same distance by car.
+          One point equals one kilogram of CO₂ saved.
+        </p>
 
         <div class="leaderboard-card">
           <div class="leaderboard-table-wrapper">
@@ -42,7 +50,7 @@
                 <tr>
                   <th scope="col">Rank</th>
                   <th scope="col">User</th>
-                  <th scope="col">Score</th>
+                  <th scope="col">Score (kg CO₂ saved)</th>
                 </tr>
               </thead>
 
@@ -63,7 +71,7 @@
                         <%= user.username %>
                       </td>
                       <td class="leaderboard-score">
-                        <%= user.score %>
+                        <%= user.score.toFixed(3) %>
                       </td>
                     </tr>
                   <% }) %>

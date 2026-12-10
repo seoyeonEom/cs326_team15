@@ -8,9 +8,23 @@ const sendError = (res, result) =>
 export const show = async (req, res) => {
   const { id } = req.params;
   if (!isValidId(id)) return badId(res);
-  const result = await activitiesService.getActivity(id);
+  const result = await activitiesService.getActivity(id, req.user);
   if (!result.ok) return sendError(res, result);
   return res.status(200).json(result.value);
+};
+
+export const edit = async (req, res) => {
+  const { id } = req.params;
+
+  if (!isValidId(id)) return badId(res);
+
+  const result = await activitiesService.getActivityForEdit(id, req.user);
+
+  if (!result.ok) return sendError(res, result);
+
+  return res
+    .status(200)
+    .render("partials/activity-edit", { entry: result.value });
 };
 
 export const update = async (req, res) => {
@@ -18,6 +32,10 @@ export const update = async (req, res) => {
   if (!isValidId(id)) return badId(res);
   const result = await activitiesService.updateActivity(id, req.body, req.user);
   if (!result.ok) return sendError(res, result);
+  if (req.get("HX-Request") === "true") {
+    res.set("HX-Trigger", "activities-changed");
+    return res.status(200).send("Activity updated successfully.");
+  }
   return res.status(200).json(result.value);
 };
 

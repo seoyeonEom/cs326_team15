@@ -9,6 +9,9 @@
 
       <a href="/goals" class="header-nav-link"> Goals </a>
       <% if (typeof user !== "undefined" && user) { %>
+        <% if (user.role === "admin") { %>
+          <a href="/admin" class="header-nav-link">Admin</a>
+        <% } %>
         <form action="/logout" method="POST">
           <button type="submit" class="header-nav-link">
             Log out

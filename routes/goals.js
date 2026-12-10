@@ -5,9 +5,15 @@ import { requireLogin } from "../middleware/requireLogin.js";
 
 const router = Router();
 
+router.use(requireLogin);
+
 router.get("/", asyncHandler(goalsController.index));
-router.get("/data", requireLogin, asyncHandler(goalsController.list));
+router.get("/data", asyncHandler(goalsController.list));
+router.get("/:id/edit", asyncHandler(goalsController.edit));
 router.get("/:id", asyncHandler(goalsController.show));
-router.post("/", requireLogin, asyncHandler(goalsController.create));
+
+router.post("/", asyncHandler(goalsController.create));
+router.put("/:id", asyncHandler(goalsController.update));
+router.delete("/:id", asyncHandler(goalsController.destroy));
 
 export default router;
