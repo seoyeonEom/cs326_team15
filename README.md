@@ -60,12 +60,12 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 
 Open `.env` and replace `SESSION_SECRET` with the generated value.
 
-| Environment Variable | Description                                                     |
-| -------------------- | --------------------------------------------------------------- |
-| `MONGODB_URI`        | MongoDB connection string                                       |
-| `SESSION_SECRET`     | Secret used to sign session cookies                             |
-| `PORT`               | Express server port (default: 3000)                             |
-| `NODE_ENV`           | Application environment; demo seeding is disabled in production |
+| Environment Variable | Description                         | Development Value                                              | If Missing                                    |
+| -------------------- | ----------------------------------- | -------------------------------------------------------------- | --------------------------------------------- |
+| `MONGODB_URI`        | MongoDB connection string           | `mongodb://dev:devpassword@mongo:27017/devdb?authSource=admin` | The server and seed script fail to start.     |
+| `SESSION_SECRET`     | Secret used to sign session cookies | A randomly generated secret                                    | The server fails to start.                    |
+| `PORT`               | Express server port                 | `3000`                                                         | Defaults to 3000.                             |
+| `NODE_ENV`           | Application environment             | `development`                                                  | The application uses non-production behavior. |
 
 The example `MONGODB_URI` is configured for the Gantry development environment. If you are using a different MongoDB instance, update the connection string accordingly.
 
@@ -106,6 +106,20 @@ These accounts are intended for local development and demonstration only.
 
 The two regular demo accounts participate in the leaderboard when initially created. The administrator account is excluded.
 
+#### Reset the Development Database
+
+To reset the development database, stop the Express server and open the MongoDB shell using `mongo-dev`.
+
+```javascript
+use devdb
+db.dropDatabase()
+exit
+```
+
+Then run `npm run seed` to recreate the demo accounts and sample records.
+
+**Warning:** This permanently deletes all existing data. Only use this command on the local development database.
+
 ### 6. Start the Express server
 
 From the project root, run:
@@ -130,6 +144,31 @@ This command automatically builds the Tailwind CSS stylesheet and starts the Exp
 | Health check              | http://localhost:3000/health     | Public              |
 
 Unauthenticated users are redirected to the login page when attempting to access protected pages. Regular users cannot access administrator-only functionality.
+
+### 8. Run the tests
+
+The Jest test suite uses mocked repositories and does not require a running MongoDB instance.
+
+Stop the Express server and MongoDB before running the following commands:
+
+```bash
+unset MONGODB_URI
+npm test
+```
+
+A successful run reports that all test suites and tests have passed, with zero failures and an exit code of 0.
+
+### Existing Database Migration
+
+Fresh databases do not require any migration. If you are reusing a database from before Sprint 5, open the MongoDB shell using `mongo-dev` and check the goal indexes using `db.goals.getIndexes()`.
+
+After confirming that the new unique index on `{ ownerId: 1, weekStart: 1, method: 1 }` exists, remove the old index if present:
+
+```javascript
+db.goals.dropIndex("weekStart_1_method_1");
+```
+
+This allows different users to create goals for the same week and transportation method.
 
 ## Sprint 2 Features
 
@@ -321,7 +360,7 @@ Run `npm test` to execute the complete test suite.
 
 ## System Diagram
 
-![Sprint 4 System Architecture](docs/sprint4_diagram.svg)
+![Sprint 5 System Architecture](docs/sprint5_diagram.svg)
 
 ## Design Decisions
 
