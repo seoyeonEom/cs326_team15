@@ -12,6 +12,19 @@ const EMISSION_FACTORS = {
 
 const KM_PER_MILE = 1.609344;
 
+export const calculateCarbonSavings = (activity) => {
+  const distanceKm =
+    activity.unit === "mi"
+      ? activity.distance * KM_PER_MILE
+      : activity.distance;
+
+  const carEmissions = distanceKm * EMISSION_FACTORS.car;
+
+  const actualEmissions = distanceKm * EMISSION_FACTORS[activity.method];
+
+  return Math.max(0, carEmissions - actualEmissions);
+};
+
 const withEmissions = ({ date, method, distance, unit }) => {
   const distanceKm = unit === "mi" ? distance * KM_PER_MILE : distance;
 
@@ -26,7 +39,11 @@ const withEmissions = ({ date, method, distance, unit }) => {
 
 const isOwnerOrAdmin = async (activity, actorId) => {
   if (!actorId) return false;
-  if (activity.ownerId.toString() === actorId) return true;
+
+  if (activity.ownerId?.toString() === String(actorId)) {
+    return true;
+  }
+
   const account = await userRepository.findById(actorId);
   return account?.role === "admin";
 };
@@ -111,12 +128,15 @@ const validateActivity = (data) => {
   return Ok({ date, method, distance: Number(distance), unit });
 };
 
-export const listActivities = async () =>
-  (await activitiesRepository.getAll()).map(toActivityDto);
+export const listActivities = async (actor) => {
+  if (!actor?.id) return [];
+  const activities = await activitiesRepository.getByOwner(actor.id);
+  return activities.map(toActivityDto);
+};
 
 // Sprint 2's breakdown, rebuilt on the per-record repository.
 // An empty method ("All transportation") means no filter.
-export const getEmissionsBreakdown = async (method) => {
+export const getEmissionsBreakdown = async (method, actor) => {
   const filter = method === undefined || method === "" ? null : method;
 
   if (
@@ -126,7 +146,11 @@ export const getEmissionsBreakdown = async (method) => {
     return Err({ status: 400, message: "Invalid transportation method." });
   }
 
-  const activities = (await activitiesRepository.getAll())
+  const records = actor?.id
+    ? await activitiesRepository.getByOwner(actor.id)
+    : [];
+
+  const activities = records
     .filter((activity) => filter === null || activity.method === filter)
     .map(toActivityDto);
 
@@ -142,9 +166,24 @@ export const getEmissionsBreakdown = async (method) => {
   });
 };
 
-export const getActivity = async (id) => {
+export const getActivity = async (id, actor) => {
+  if (!actor?.id) {
+    return Err({ status: 401, message: "Login required." });
+  }
+
   const activity = await activitiesRepository.findById(id);
-  if (!activity) return Err({ status: 404, message: "Activity not found." });
+
+  if (!activity) {
+    return Err({ status: 404, message: "Activity not found." });
+  }
+
+  if (!(await isOwnerOrAdmin(activity, actor.id))) {
+    return Err({
+      status: 403,
+      message: "Permission denied.",
+    });
+  }
+
   return Ok(toActivityDto(activity));
 };
 

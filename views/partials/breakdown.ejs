@@ -47,17 +47,30 @@
           — <%= activity.emissions %> kg CO₂
         </span>
 
-        <button
-          type="button"
-          class="breakdown-delete-button"
-          hx-delete="/activities/<%= activity.id %>"
-          hx-target="closest li"
-          hx-swap="outerHTML"
-          hx-confirm="Delete this activity?"
-          aria-label="Delete the <%= activity.method %> activity on <%= activity.date %>"
-        >
-          Delete
-        </button>
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            hx-get="/activities/<%= activity.id %>/edit"
+            hx-target="#activity-edit-container"
+            hx-swap="innerHTML"
+            class="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
+            aria-label="Edit the <%= activity.method %> activity on <%= activity.date %>"
+          >
+            Edit
+          </button>
+
+          <button
+            type="button"
+            class="breakdown-delete-button"
+            hx-delete="/activities/<%= activity.id %>"
+            hx-target="closest li"
+            hx-swap="outerHTML"
+            hx-confirm="Delete this activity?"
+            aria-label="Delete the <%= activity.method %> activity on <%= activity.date %>"
+          >
+            Delete
+          </button>
+        </div>
       </li>
     <% }); %>
   </ul>

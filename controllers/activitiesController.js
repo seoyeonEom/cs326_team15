@@ -15,7 +15,10 @@ const badId = (req, res) =>
   sendError(req, res, { status: 400, message: "id must be a valid id" });
 
 export const index = async (req, res) => {
-  const result = await activitiesService.getEmissionsBreakdown();
+  const result = await activitiesService.getEmissionsBreakdown(
+    undefined,
+    req.user,
+  );
   if (!result.ok) {
     res.status(result.error.status).json({ error: result.error.message });
     return;
@@ -27,7 +30,7 @@ export const index = async (req, res) => {
 };
 
 export const list = async (req, res) => {
-  const activities = await activitiesService.listActivities();
+  const activities = await activitiesService.listActivities(req.user);
   res.set("X-Total-Count", activities.length);
   res.status(200).json(activities);
 };
@@ -52,7 +55,10 @@ export const create = async (req, res) => {
 // HTMX asks for an HTML partial; any other client still gets JSON.
 export const breakdown = async (req, res) => {
   const { method } = req.query;
-  const result = await activitiesService.getEmissionsBreakdown(method);
+  const result = await activitiesService.getEmissionsBreakdown(
+    method,
+    req.user,
+  );
   res.vary("HX-Request");
   if (!result.ok) {
     res.status(result.error.status).json({ error: result.error.message });

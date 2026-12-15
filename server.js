@@ -8,6 +8,7 @@ import { attachUser } from "./middleware/attachUser.js";
 import authRouter from "./routes/auth.js";
 import homeRouter from "./routes/home.js";
 import carbonIntensityRouter from "./routes/carbonIntensity.js";
+import adminRouter from "./routes/admin.js";
 
 const app = express();
 app.disable("x-powered-by");
@@ -84,6 +85,7 @@ app.use("/activities", activitiesRouter);
 app.use("/activities", activityRecordsRouter);
 app.use("/goals", goalsRouter);
 app.use("/api/carbon-intensity", carbonIntensityRouter);
+app.use("/admin", adminRouter);
 
 app.use((req, res) => {
   res.status(404);

@@ -1,0 +1,158 @@
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="htmx-config" content='{"timeout": 5000}'>
+
+    <title><%= title %></title>
+
+    <link rel="stylesheet" href="/style.css">
+
+    <script
+      src="https://unpkg.com/htmx.org@2.0.11/dist/htmx.min.js"
+      integrity="sha384-2OatzQy1H+Zd/IIrjr1TcuDGqLXeHhbooAyJY1KdQMKnr4LZ22k31GBLdYKHmVjg"
+      crossorigin="anonymous"
+    ></script>
+  </head>
+
+  <body class="min-h-screen bg-slate-50 font-sans text-slate-900">
+
+    <%- include('partials/header') %>
+
+    <main class="mx-auto max-w-5xl space-y-6 px-4 py-6 sm:px-6 sm:py-10">
+
+      <!-- Page heading -->
+      <section aria-labelledby="admin-title">
+        <h2 id="admin-title" class="text-2xl font-bold tracking-tight">
+          Administration
+        </h2>
+
+        <p class="mt-2 text-sm text-slate-600">
+          Select a user to review and manage their
+          transportation activities and weekly goals.
+        </p>
+      </section>
+
+      <!-- Status messages -->
+      <p
+        id="admin-message"
+        role="status"
+        aria-live="polite"
+        class="text-sm text-slate-700"
+      ></p>
+
+      <!-- Summary cards -->
+      <section
+        aria-label="Application summary"
+        class="grid grid-cols-1 gap-4 sm:grid-cols-3"
+      >
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <p class="text-sm font-medium text-slate-600">
+            Total users
+          </p>
+
+          <p class="mt-2 text-3xl font-bold text-emerald-700">
+            <%= userCount %>
+          </p>
+        </div>
+
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <p class="text-sm font-medium text-slate-600">
+            Total activities
+          </p>
+
+          <p
+            id="admin-activity-count"
+            class="mt-2 text-3xl font-bold text-emerald-700"
+          >
+            <%= activityCount %>
+          </p>
+        </div>
+
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <p class="text-sm font-medium text-slate-600">
+            Total goals
+          </p>
+
+          <p
+            id="admin-goal-count"
+            class="mt-2 text-3xl font-bold text-emerald-700"
+          >
+            <%= goalCount %>
+          </p>
+        </div>
+      </section>
+
+      <!-- User selection -->
+      <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+
+        <label
+          for="admin-user-select"
+          class="block text-sm font-semibold"
+        >
+          Select User
+        </label>
+
+        <select
+          id="admin-user-select"
+          name="userId"
+          hx-get="/admin/records"
+          hx-trigger="change"
+          hx-target="#admin-records"
+          hx-swap="innerHTML"
+          hx-sync="this:replace"
+          hx-indicator="#admin-loading"
+          class="mt-2 w-full rounded-lg border border-slate-300 bg-white p-3 text-sm focus-visible:ring-2 focus-visible:ring-emerald-600"
+        >
+
+          <% if (users.length === 0) { %>
+            <option value="">No users available</option>
+          <% } %>
+
+          <option
+            value="all"
+            <%= selectedUserId === "all" ? "selected" : "" %>
+          >
+            All users
+          </option>
+
+          <% users.forEach((account) => { %>
+            <option
+              value="<%= account._id %>"
+              <%= selectedUserId === String(account._id) ? "selected" : "" %>
+            >
+              <%= account.username %> — <%= account.email %>
+              (<%= account.role %>)
+            </option>
+          <% }); %>
+
+        </select>
+
+        <p
+          id="admin-loading"
+          class="htmx-indicator mt-2 text-sm text-slate-500"
+          role="status"
+        >
+          Loading records...
+        </p>
+
+      </section>
+
+      <!-- User-specific records -->
+      <div id="admin-records" class="space-y-6">
+        <%- include('partials/admin-records', {
+          activities,
+          goals,
+          selectedUserId,
+          users
+        }) %>
+      </div>
+
+    </main>
+
+    <script src="/admin.js" defer></script>
+
+  </body>
+</html>
