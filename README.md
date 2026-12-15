@@ -382,6 +382,16 @@ The expected result is HTTP 200 with an estimated carbon emission of 1 kg CO₂.
 
 **Current scope:** This feature is a backend-only demonstration. It uses a fixed mock carbon intensity value rather than real-time external API data and is not integrated into the user interface, database, or leaderboard.
 
+### 6. Leaderboard Opt-Out
+
+Added a leaderboard participation setting so logged-in users can choose whether their username appears on the home page leaderboard. Above the leaderboard, the home page shows the user's current status with a **Hide me from the leaderboard** or **Show me on the leaderboard** button. The setting is stored in the existing `optInLeaderboard` field on the user model, which the leaderboard already uses to choose which users to rank. New accounts are still included by default.
+
+The button submits a form to `POST /leaderboard/participation`, which requires login. The new route (`routes/leaderboard.js`) and controller (`controllers/leaderboardController.js`) pass the request to `setLeaderboardOptIn` in the leaderboard service, which validates the value and updates the user through `userRepository.updateLeaderboardOptIn`. `attachUser` now also adds the setting to `req.user` so the home page can show the current status. Form submissions redirect back to the leaderboard, and JSON requests receive the updated setting. Values other than `true` or `false` return HTTP 400, and logged-out users are redirected to the login page (API requests receive HTTP 401).
+
+**How to test:** Log in as `demo1` and open the home page. Select **Hide me from the leaderboard**: `demo1` is removed from the Top 10 table and the button changes to **Show me on the leaderboard**. Select it again to rejoin the leaderboard.
+
+**Testing:** Jest tests cover accepted values, rejected values, the login requirement, and an account that no longer exists.
+
 ## System Diagram
 
 ![Sprint 5 System Architecture](docs/sprint5_diagram.svg)
