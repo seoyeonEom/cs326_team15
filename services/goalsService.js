@@ -17,6 +17,8 @@ const isOwnerOrAdmin = async (goal, actorId) => {
 
 const METHODS = ["walking", "cycling", "bus", "car"];
 const DAY_MS = 24 * 60 * 60 * 1000;
+const EARLIEST_WEEK = "2000-01-01";
+const LATEST_WEEK = "2100-12-31";
 
 const isBlank = (value) => value == null || value === "";
 
@@ -61,6 +63,13 @@ const validateGoal = (data) => {
     return Err({
       status: 400,
       message: "week must be a valid date in YYYY-MM-DD format.",
+    });
+  }
+
+  if (week < EARLIEST_WEEK || week > LATEST_WEEK) {
+    return Err({
+      status: 400,
+      message: `week must be between ${EARLIEST_WEEK} and ${LATEST_WEEK}.`,
     });
   }
 
