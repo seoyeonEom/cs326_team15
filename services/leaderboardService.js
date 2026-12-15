@@ -1,7 +1,17 @@
-import { getLeaderboardRanks } from "../repositories/userRepository.js";
+import {
+  getLeaderboardRanks,
+  updateLeaderboardOptIn,
+} from "../repositories/userRepository.js";
 import * as activitiesRepository from "../repositories/activitiesRepository.js";
 import { calculateCarbonSavings } from "./activitiesService.js";
 import { Ok, Err } from "../result.js";
+
+const OPT_IN_VALUES = new Map([
+  [true, true],
+  ["true", true],
+  [false, false],
+  ["false", false],
+]);
 
 export const getLeaderboard = async () => {
   const users = await getLeaderboardRanks();
@@ -46,4 +56,28 @@ export const getLeaderboard = async () => {
     }));
 
   return Ok(rankList);
+};
+
+export const setLeaderboardOptIn = async (actor, value) => {
+  if (!actor?.id) {
+    return Err({ status: 401, message: "Login required." });
+  }
+
+  if (!OPT_IN_VALUES.has(value)) {
+    return Err({
+      status: 400,
+      message: "optInLeaderboard must be true or false.",
+    });
+  }
+
+  const user = await updateLeaderboardOptIn(
+    actor.id,
+    OPT_IN_VALUES.get(value),
+  );
+
+  if (!user) {
+    return Err({ status: 404, message: "User not found." });
+  }
+
+  return Ok({ optInLeaderboard: user.optInLeaderboard });
 };

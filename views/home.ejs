@@ -43,6 +43,31 @@
           One point equals one kilogram of CO₂ saved.
         </p>
 
+        <% if (typeof user !== "undefined" && user) { %>
+          <form
+            action="/leaderboard/participation"
+            method="POST"
+            class="mb-4 flex flex-wrap items-center gap-3 text-sm text-slate-600"
+          >
+            <input
+              type="hidden"
+              name="optInLeaderboard"
+              value="<%= user.optInLeaderboard ? 'false' : 'true' %>"
+            >
+
+            <p>
+              <%= user.optInLeaderboard ? "Your username is shown on the leaderboard." : "You are hidden from the leaderboard." %>
+            </p>
+
+            <button
+              type="submit"
+              class="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-emerald-600"
+            >
+              <%= user.optInLeaderboard ? "Hide me from the leaderboard" : "Show me on the leaderboard" %>
+            </button>
+          </form>
+        <% } %>
+
         <div class="leaderboard-card">
           <div class="leaderboard-table-wrapper">
             <table class="leaderboard-table">

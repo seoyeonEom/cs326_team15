@@ -3,6 +3,7 @@ import { jest } from "@jest/globals";
 jest.unstable_mockModule("../repositories/userRepository.js", () => ({
   getLeaderboardRanks: jest.fn(),
   findById: jest.fn(),
+  updateLeaderboardOptIn: jest.fn(),
 }));
 
 jest.unstable_mockModule("../repositories/activitiesRepository.js", () => ({
@@ -13,7 +14,8 @@ const userRepo = await import("../repositories/userRepository.js");
 
 const activityRepo = await import("../repositories/activitiesRepository.js");
 
-const { getLeaderboard } = await import("../services/leaderboardService.js");
+const { getLeaderboard, setLeaderboardOptIn } =
+  await import("../services/leaderboardService.js");
 
 const { calculateCarbonSavings } =
   await import("../services/activitiesService.js");
@@ -153,4 +155,49 @@ test("recalculates scores when activities change", async () => {
   activityRepo.getAll.mockResolvedValue([]);
 
   expect((await getLeaderboard()).value[0].score).toBe(0);
+});
+
+test.each([
+  [true, true],
+  ["true", true],
+  [false, false],
+  ["false", false],
+])("sets leaderboard participation from %p", async (value, expected) => {
+  userRepo.updateLeaderboardOptIn.mockResolvedValue({
+    _id: "u1",
+    optInLeaderboard: expected,
+  });
+
+  const result = await setLeaderboardOptIn({ id: "u1" }, value);
+
+  expect(userRepo.updateLeaderboardOptIn).toHaveBeenCalledWith("u1", expected);
+  expect(result).toEqual({ ok: true, value: { optInLeaderboard: expected } });
+});
+
+test.each([undefined, null, "", "yes", 1, 0, ["true"]])(
+  "rejects leaderboard participation value %p",
+  async (value) => {
+    const result = await setLeaderboardOptIn({ id: "u1" }, value);
+
+    expect(result.ok).toBe(false);
+    expect(result.error.status).toBe(400);
+    expect(userRepo.updateLeaderboardOptIn).not.toHaveBeenCalled();
+  },
+);
+
+test("requires login to change leaderboard participation", async () => {
+  const result = await setLeaderboardOptIn(undefined, false);
+
+  expect(result.ok).toBe(false);
+  expect(result.error.status).toBe(401);
+  expect(userRepo.updateLeaderboardOptIn).not.toHaveBeenCalled();
+});
+
+test("returns 404 when the user no longer exists", async () => {
+  userRepo.updateLeaderboardOptIn.mockResolvedValue(null);
+
+  const result = await setLeaderboardOptIn({ id: "u1" }, false);
+
+  expect(result.ok).toBe(false);
+  expect(result.error.status).toBe(404);
 });

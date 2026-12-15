@@ -15,6 +15,7 @@ export const attachUser = async (req, res, next) => {
           id: String(account._id),
           username: account.username,
           role: account.role,
+          optInLeaderboard: account.optInLeaderboard === true,
         };
       }
     }
