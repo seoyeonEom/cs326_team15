@@ -17,3 +17,7 @@ I used no AI at all.
 ## Sprint 4
 
 I used no AI at all.
+
+## Sprint 5
+
+I used no AI at all.

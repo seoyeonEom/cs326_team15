@@ -27,7 +27,7 @@ const goalSchema = new mongoose.Schema(
 );
 
 // Prevent duplicate goals for the same week and method.
-goalSchema.index({ weekStart: 1, method: 1 }, { unique: true });
+goalSchema.index({ ownerId: 1, weekStart: 1, method: 1 }, { unique: true });
 
 const Goal = mongoose.model("Goal", goalSchema);
 
@@ -37,6 +37,9 @@ export const isValidId = (id) =>
   mongoose.Types.ObjectId.isValid(id);
 
 export const getAll = async () => Goal.find().sort({ _id: 1 }).lean();
+
+export const getByOwner = async (ownerId) =>
+  Goal.find({ ownerId }).sort({ _id: 1 }).lean();
 
 export const findById = async (id) => Goal.findById(id).lean();
 
@@ -49,3 +52,5 @@ export const updateById = async (id, data) =>
   }).lean();
 
 export const removeById = async (id) => Goal.findByIdAndDelete(id).lean();
+
+export const countAll = async () => Goal.countDocuments();

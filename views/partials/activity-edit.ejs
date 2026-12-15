@@ -1,0 +1,71 @@
+<form
+  hx-put="/activities/<%= entry.id %>"
+  hx-target="#activity-edit-result"
+  hx-swap="innerHTML"
+  class="space-y-4 rounded-lg border p-4"
+>
+  <h2 class="text-lg font-semibold">
+    Edit Activity
+  </h2>
+
+  <label class="block">
+    Date
+    <input
+      type="date"
+      name="date"
+      value="<%= entry.date %>"
+      required
+      class="block w-full rounded border p-2"
+    />
+  </label>
+
+  <label class="block">
+    Transportation Method
+    <select name="method" class="block w-full rounded border p-2">
+      <% for (const method of ["walking", "cycling", "bus", "car"]) { %>
+        <option
+          value="<%= method %>"
+          <%= entry.method === method ? "selected" : "" %>
+        >
+          <%= method %>
+        </option>
+      <% } %>
+    </select>
+  </label>
+
+  <label class="block">
+    Distance
+    <input
+      type="number"
+      name="distance"
+      value="<%= entry.distance %>"
+      min="0.01"
+      step="any"
+      required
+      class="block w-full rounded border p-2"
+    />
+  </label>
+
+  <label class="block">
+    Unit
+    <select name="unit" class="block w-full rounded border p-2">
+      <% for (const unit of ["km", "mi"]) { %>
+        <option
+          value="<%= unit %>"
+          <%= entry.unit === unit ? "selected" : "" %>
+        >
+          <%= unit %>
+        </option>
+      <% } %>
+    </select>
+  </label>
+
+  <button
+    type="submit"
+    class="rounded bg-green-700 px-4 py-2 text-white"
+  >
+    Save Changes
+  </button>
+
+  <div id="activity-edit-result" role="status"></div>
+</form>

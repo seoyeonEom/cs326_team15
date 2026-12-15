@@ -2,6 +2,18 @@ import { Ok, Err } from "../result.js";
 import * as goalsRepository from "../repositories/goalsRepository.js";
 import * as activitiesRepository from "../repositories/activitiesRepository.js";
 import { toGoalDto } from "../dtos/goalDto.js";
+import * as userRepository from "../repositories/userRepository.js";
+
+const isOwnerOrAdmin = async (goal, actorId) => {
+  if (!actorId) return false;
+
+  if (goal.ownerId?.toString() === String(actorId)) {
+    return true;
+  }
+
+  const account = await userRepository.findById(actorId);
+  return account?.role === "admin";
+};
 
 const METHODS = ["walking", "cycling", "bus", "car"];
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -82,33 +94,66 @@ const validateGoal = (data) => {
 
 const withProgress = (goal, activities) => {
   const weekEnd = addDays(goal.weekStart, 6);
+
   const days = new Set(
     activities
       .filter(
         (activity) =>
+          goal.ownerId != null &&
+          String(activity.ownerId) === String(goal.ownerId) &&
           activity.method === goal.method &&
           activity.date >= goal.weekStart &&
           activity.date <= weekEnd,
       )
       .map((activity) => activity.date),
   );
-  return toGoalDto({ ...goal, weekEnd, completedDays: days.size });
+
+  return toGoalDto({
+    ...goal,
+    weekEnd,
+    completedDays: days.size,
+  });
 };
 
-export const listGoals = async () => {
+export const listGoals = async (actor) => {
+  if (!actor?.id) return [];
+
   const [goals, activities] = await Promise.all([
-    goalsRepository.getAll(),
-    activitiesRepository.getAll(),
+    goalsRepository.getByOwner(actor.id),
+    activitiesRepository.getByOwner(actor.id),
   ]);
+
   return goals.map((goal) => withProgress(goal, activities));
 };
 
-export const getGoal = async (id) => {
-  const goal = await goalsRepository.findById(id);
-  if (!goal) {
-    return Err({ status: 404, message: "Goal not found." });
+export const getGoal = async (id, actor) => {
+  if (!actor?.id) {
+    return Err({
+      status: 401,
+      message: "Login required.",
+    });
   }
-  const activities = await activitiesRepository.getAll();
+
+  const goal = await goalsRepository.findById(id);
+
+  if (!goal) {
+    return Err({
+      status: 404,
+      message: "Goal not found.",
+    });
+  }
+
+  if (!(await isOwnerOrAdmin(goal, actor.id))) {
+    return Err({
+      status: 403,
+      message: "Permission denied.",
+    });
+  }
+
+  const activities = goal.ownerId
+    ? await activitiesRepository.getByOwner(goal.ownerId)
+    : [];
+
   return Ok(withProgress(goal, activities));
 };
 
@@ -121,7 +166,7 @@ export const createGoal = async (data, actor) => {
   }
 
   const { weekStart, method, targetDays } = result.value;
-  const goals = await goalsRepository.getAll();
+  const goals = await goalsRepository.getByOwner(actor.id);
 
   const duplicate = goals.some(
     (goal) => goal.weekStart === weekStart && goal.method === method,
@@ -152,6 +197,123 @@ export const createGoal = async (data, actor) => {
     throw error;
   }
 
-  const activities = await activitiesRepository.getAll();
+  const activities = await activitiesRepository.getByOwner(actor.id);
   return Ok(withProgress(goal, activities));
+};
+
+export const deleteGoal = async (id, actor) => {
+  if (!actor?.id) {
+    return Err({
+      status: 401,
+      message: "Login required.",
+    });
+  }
+
+  const goal = await goalsRepository.findById(id);
+
+  if (!goal) {
+    return Err({
+      status: 404,
+      message: "Goal not found.",
+    });
+  }
+
+  if (!(await isOwnerOrAdmin(goal, actor.id))) {
+    return Err({
+      status: 403,
+      message: "You do not have permission to delete this goal.",
+    });
+  }
+
+  const deleted = await goalsRepository.removeById(id);
+
+  if (!deleted) {
+    return Err({
+      status: 404,
+      message: "Goal not found.",
+    });
+  }
+
+  return Ok(null);
+};
+
+export const updateGoal = async (id, data, actor) => {
+  if (!actor?.id) {
+    return Err({
+      status: 401,
+      message: "Login required.",
+    });
+  }
+
+  const goal = await goalsRepository.findById(id);
+
+  if (!goal) {
+    return Err({
+      status: 404,
+      message: "Goal not found.",
+    });
+  }
+
+  if (!(await isOwnerOrAdmin(goal, actor.id))) {
+    return Err({
+      status: 403,
+      message: "You do not have permission to update this goal.",
+    });
+  }
+
+  const result = validateGoal(data);
+  if (!result.ok) return result;
+
+  const { weekStart, method, targetDays } = result.value;
+
+  const goals = goal.ownerId
+    ? await goalsRepository.getByOwner(goal.ownerId)
+    : await goalsRepository.getAll();
+
+  const duplicate = goals.some(
+    (other) =>
+      String(other._id) !== String(goal._id) &&
+      String(other.ownerId) === String(goal.ownerId) &&
+      other.weekStart === weekStart &&
+      other.method === method,
+  );
+
+  if (duplicate) {
+    return Err({
+      status: 409,
+      message: `A ${method} goal already exists for the week of ${weekStart}.`,
+    });
+  }
+
+  let updated;
+
+  try {
+    updated = await goalsRepository.updateById(id, {
+      weekStart,
+      method,
+      targetDays,
+    });
+  } catch (error) {
+    if (error?.code === 11000) {
+      return Err({
+        status: 409,
+        message: "A goal already exists for this week and method.",
+      });
+    }
+
+    throw error;
+  }
+
+  if (!updated) {
+    return Err({
+      status: 404,
+      message: "Goal not found.",
+    });
+  }
+
+  const activities = updated.ownerId
+    ? await activitiesRepository.getByOwner(updated.ownerId)
+    : [];
+
+  return Ok(withProgress(updated, activities));
 };
