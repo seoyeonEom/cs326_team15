@@ -13,6 +13,13 @@ export const getLeaderboardRanks = async () => {
   return User.find({ optInLeaderboard: true }, { username: 1, _id: 1 }).lean();
 };
 
+export const updateLeaderboardOptIn = async (id, optInLeaderboard) =>
+  User.findByIdAndUpdate(
+    id,
+    { optInLeaderboard },
+    { new: true, runValidators: true },
+  ).lean();
+
 export const getAllUsers = async () =>
   User.find({}, { username: 1, email: 1, role: 1 })
     .sort({ username: 1 })

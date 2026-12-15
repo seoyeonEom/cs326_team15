@@ -9,6 +9,7 @@ import authRouter from "./routes/auth.js";
 import homeRouter from "./routes/home.js";
 import carbonIntensityRouter from "./routes/carbonIntensity.js";
 import adminRouter from "./routes/admin.js";
+import leaderboardRouter from "./routes/leaderboard.js";
 
 const app = express();
 app.disable("x-powered-by");
@@ -81,6 +82,7 @@ app.use(attachUser);
 
 app.use(authRouter);
 app.use("/", homeRouter);
+app.use("/leaderboard", leaderboardRouter);
 app.use("/activities", activitiesRouter);
 app.use("/activities", activityRecordsRouter);
 app.use("/goals", goalsRouter);
