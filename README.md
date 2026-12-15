@@ -170,6 +170,8 @@ db.goals.dropIndex("weekStart_1_method_1");
 
 This allows different users to create goals for the same week and transportation method.
 
+> **Historical sprint notes:** The following sprint sections document the application's development over time. Earlier implementation details may have been superseded by later sprints. The current application uses MongoDB persistence, session-based authentication, user-specific records, and administrator functionality as described in the later sections.
+
 ## Sprint 2 Features
 
 ### 1. Transportation Activity Logging
@@ -357,6 +359,28 @@ Updated and expanded Jest tests to cover the completed CRUD operations, user-spe
 Extended accessibility support to the new editing and administrator workflows through keyboard navigation, focus management, accessible labels, and status messages.
 
 Run `npm test` to execute the complete test suite.
+
+### 5. Carbon Intensity Estimation API
+
+Added a standalone backend API to demonstrate how carbon emissions tracking could be extended to electricity consumption.
+
+The service uses a mock carbon intensity value of 200 gCO₂/kWh to calculate estimated emissions in kg CO₂ based on electricity usage. It validates input and rejects negative or invalid values.
+
+**How to test:**
+
+With the server running, send a POST request:
+
+```bash
+curl -i -X POST http://localhost:3000/api/carbon-intensity/estimate \
+  -H "Content-Type: application/json" \
+  -d '{"usageKwh":5}'
+```
+
+The expected result is HTTP 200 with an estimated carbon emission of 1 kg CO₂.
+
+**Testing:** Four Jest tests cover valid usage, zero usage, negative usage, and invalid input.
+
+**Current scope:** This feature is a backend-only demonstration. It uses a fixed mock carbon intensity value rather than real-time external API data and is not integrated into the user interface, database, or leaderboard.
 
 ## System Diagram
 
