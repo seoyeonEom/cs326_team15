@@ -11,6 +11,12 @@ const EMISSION_FACTORS = {
 };
 
 const KM_PER_MILE = 1.609344;
+const MAX_DISTANCE_KM = 1000;
+const EARLIEST_DATE = "2000-01-01";
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+const latestDate = () =>
+  new Date(Date.now() + DAY_MS).toISOString().slice(0, 10);
 
 export const calculateCarbonSavings = (activity) => {
   const distanceKm =
@@ -105,6 +111,13 @@ const validateActivity = (data) => {
     });
   }
 
+  if (date < EARLIEST_DATE || date > latestDate()) {
+    return Err({
+      status: 400,
+      message: `date must be between ${EARLIEST_DATE} and today.`,
+    });
+  }
+
   if (typeof method !== "string" || !Object.hasOwn(EMISSION_FACTORS, method)) {
     return Err({
       status: 400,
@@ -123,6 +136,16 @@ const validateActivity = (data) => {
     Number(distance) <= 0
   ) {
     return Err({ status: 400, message: "distance must be a positive number." });
+  }
+
+  const distanceKm =
+    unit === "mi" ? Number(distance) * KM_PER_MILE : Number(distance);
+
+  if (distanceKm > MAX_DISTANCE_KM) {
+    return Err({
+      status: 400,
+      message: `distance must be at most ${MAX_DISTANCE_KM} km (${Math.floor(MAX_DISTANCE_KM / KM_PER_MILE)} mi).`,
+    });
   }
 
   return Ok({ date, method, distance: Number(distance), unit });
