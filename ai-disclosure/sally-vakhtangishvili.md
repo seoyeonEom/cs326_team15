@@ -17,3 +17,7 @@ I used AI to help me identify an activity deletion edge case and develop JEST re
 ## Sprint 4
 
 I used no AI.
+
+## Sprint 5
+
+I did not use AI to write my code, however I did use it to help organize my final code review findings and prepare the documentations for it. I reviewed the suggested changes and independently verified the results by running the Jest test suite, testing the application, and reviewing the final project from a fresh clone. 
